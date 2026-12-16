@@ -80,6 +80,7 @@ jobs:
     create-binaries-to-publish:
         needs: [set-release-version, load-platform-matrix]
         if: github.repository_owner == 'valkey-io'
+        environment: ${{ (github.event_name == 'push' || inputs.maven_publish == true) && 'release-publish' || '' }}
         timeout-minutes: 60
         env:
             JAVA_VERSION: "11"
@@ -280,6 +281,7 @@ jobs:
     create-uber-jar:
         needs: [set-release-version, create-binaries-to-publish]
         if: github.repository_owner == 'valkey-io'
+        environment: ${{ (github.event_name == 'push' || inputs.maven_publish == true) && 'release-publish' || '' }}
         timeout-minutes: 25
         runs-on: ubuntu-24.04
         env:
@@ -516,6 +518,7 @@ jobs:
         needs:
             [set-release-version, create-binaries-to-publish, create-uber-jar]
         runs-on: ubuntu-24.04
+        environment: release-publish
         outputs:
             DEPLOYMENT_ID: ${{ steps.maven-deployment.outputs.DEPLOYMENT_ID }}
         env:
@@ -617,6 +620,7 @@ jobs:
                 load-platform-matrix,
                 publish-to-maven-central-deployment,
             ]
+        environment: release-publish
         env:
             JAVA_VERSION: "11"
             RELEASE_VERSION: ${{ needs.set-release-version.outputs.RELEASE_VERSION }}
@@ -750,7 +754,7 @@ jobs:
                 test-deployment-on-all-architectures,
             ]
         runs-on: ubuntu-24.04
-        environment: AWS_ACTIONS
+        environment: release-publish
         env:
             DEPLOYMENT_ID: ${{ needs.publish-to-maven-central-deployment.outputs.DEPLOYMENT_ID }}
         steps:
@@ -768,6 +772,7 @@ jobs:
                 test-deployment-on-all-architectures,
             ]
         runs-on: ubuntu-24.04
+        environment: release-publish
         env:
             DEPLOYMENT_ID: ${{ needs.publish-to-maven-central-deployment.outputs.DEPLOYMENT_ID }}
         steps:
